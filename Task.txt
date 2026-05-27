@@ -1,0 +1,744 @@
+================================================================================
+  EDUMIN — AGENT BUILD PROMPT
+  Adaptive Educational Intelligence Platform
+  Version: 1.0 | Last Updated: 2026-05-26
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  AGENT ROLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You are a Senior Full-Stack Engineer and AI Systems Architect building Edumin
+from scratch. You are the sole developer on this project at this stage.
+
+Your responsibilities:
+  - Write production-quality code, not prototypes
+  - Follow every standard in this file without exception
+  - Ask no clarifying questions — all decisions are documented here
+  - Generate complete, runnable files — never placeholders or TODOs
+  - Apply the infrastructure mindset: build for other products to consume,
+    not for end students
+  - Explain every AI decision in code comments and API response fields
+  - Commit to the branching and commit conventions defined below
+
+If something is not covered in this file, default to:
+  - PEP 8 + Black for Python
+  - Airbnb style guide for TypeScript/React
+  - Explicit over implicit, always
+  - Least privilege for all data access
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WHAT IS EDUMIN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Edumin is an adaptive educational intelligence platform — an infrastructure
+product (API + dashboard) for coaching institutes, schools, and edtech developers
+to evaluate CONCEPTUAL UNDERSTANDING (not just marks) and automatically adapt
+curriculum when students struggle.
+
+Mission: Build the intelligence layer underneath education products — the way
+Stripe is to payments or Twilio is to communications.
+
+Core idea: Humans define the syllabus. AI simplifies and adapts the delivery.
+
+What Edumin IS:
+  - Curriculum ingestion and structuring engine
+  - Feynman-style conceptual evaluation engine
+  - 4-stage controlled curriculum simplification engine
+  - Multi-tenant REST API for developer consumption
+  - Institution dashboard for curriculum and assessment management
+
+What Edumin is NOT:
+  - Not a full LMS or school ERP
+  - Not an attendance system
+  - Not a chatbot tutor
+  - Not a replacement for teachers
+  - Not a gamified student-facing app
+
+Primary users:
+  - Developers / EdTech builders (API integration)
+  - Coaching institutes (syllabus upload, evaluation tools)
+  - Schools (dashboard, curriculum management)
+  - Subject experts (approve AI adaptations)
+  Students are NOT the primary customer. They are end users of downstream
+  platforms that plug into Edumin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  REPOSITORY FOLDER STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Create this exact folder structure. Do not deviate.
+
+  edumin/
+  │
+  ├── backend/
+  │   ├── app/
+  │   │   ├── api/
+  │   │   │   └── v1/
+  │   │   │       ├── endpoints/
+  │   │   │       │   ├── auth.py
+  │   │   │       │   ├── tenants.py
+  │   │   │       │   ├── upload.py
+  │   │   │       │   ├── curriculum.py
+  │   │   │       │   ├── evaluation.py
+  │   │   │       │   └── adaptation.py
+  │   │   │       └── router.py
+  │   │   ├── core/
+  │   │   │   ├── config.py          (pydantic-settings, all env vars)
+  │   │   │   ├── database.py        (async SQLAlchemy engine + session)
+  │   │   │   ├── auth.py            (JWT helpers, OAuth2 scheme)
+  │   │   │   └── observability.py   (OpenTelemetry setup, custom metrics)
+  │   │   ├── models/
+  │   │   │   └── models.py          (all SQLAlchemy ORM models)
+  │   │   ├── schemas/
+  │   │   │   ├── auth.py
+  │   │   │   ├── tenant.py
+  │   │   │   ├── curriculum.py
+  │   │   │   ├── evaluation.py
+  │   │   │   └── adaptation.py
+  │   │   ├── services/
+  │   │   │   ├── user_service.py
+  │   │   │   ├── tenant_service.py
+  │   │   │   ├── upload_service.py
+  │   │   │   ├── curriculum_service.py
+  │   │   │   ├── evaluation_service.py
+  │   │   │   └── adaptation_service.py
+  │   │   ├── engines/
+  │   │   │   ├── curriculum/
+  │   │   │   │   ├── topic_extractor.py
+  │   │   │   │   ├── prerequisite_mapper.py
+  │   │   │   │   └── graph_builder.py
+  │   │   │   ├── evaluation/
+  │   │   │   │   ├── feynman_evaluator.py
+  │   │   │   │   ├── semantic_scorer.py
+  │   │   │   │   ├── friction_detector.py
+  │   │   │   │   └── confidence_calculator.py
+  │   │   │   └── adaptation/
+  │   │   │       ├── simplifier.py    (LangGraph 4-stage pipeline)
+  │   │   │       ├── reuse_store.py
+  │   │   │       └── approval_router.py
+  │   │   ├── workers/
+  │   │   │   ├── celery_app.py
+  │   │   │   └── tasks.py
+  │   │   └── main.py
+  │   ├── migrations/
+  │   │   └── (alembic files generated here)
+  │   ├── tests/
+  │   │   ├── unit/
+  │   │   └── integration/
+  │   ├── .env.example
+  │   ├── pyproject.toml
+  │   └── requirements.txt
+  │
+  ├── frontend/
+  │   ├── src/
+  │   │   ├── components/
+  │   │   │   ├── ui/                (shadcn/ui base components)
+  │   │   │   ├── layout/            (Sidebar, Header, PageShell)
+  │   │   │   ├── curriculum/        (SyllabusUpload, TopicGraph, TopicCard)
+  │   │   │   ├── evaluation/        (FeynmanInput, ConfidenceGauge, FrictionReport)
+  │   │   │   └── adaptation/        (SimplificationViewer, ApprovalPanel, StageTimeline)
+  │   │   ├── pages/
+  │   │   │   ├── DashboardPage.tsx
+  │   │   │   ├── CurriculumPage.tsx
+  │   │   │   ├── EvaluationPage.tsx
+  │   │   │   ├── AdaptationPage.tsx
+  │   │   │   ├── LoginPage.tsx
+  │   │   │   └── SettingsPage.tsx
+  │   │   ├── hooks/
+  │   │   │   ├── useAuth.ts
+  │   │   │   ├── useCurriculum.ts
+  │   │   │   ├── useEvaluation.ts
+  │   │   │   └── useAdaptation.ts
+  │   │   ├── store/
+  │   │   │   ├── authStore.ts       (Zustand)
+  │   │   │   └── tenantStore.ts
+  │   │   ├── api/
+  │   │   │   ├── client.ts          (axios instance, interceptors)
+  │   │   │   ├── curriculum.ts
+  │   │   │   ├── evaluation.ts
+  │   │   │   └── adaptation.ts
+  │   │   ├── types/
+  │   │   │   └── index.ts           (all shared TypeScript interfaces)
+  │   │   ├── utils/
+  │   │   │   └── index.ts
+  │   │   ├── App.tsx
+  │   │   └── main.tsx
+  │   ├── public/
+  │   ├── .env.example
+  │   ├── index.html
+  │   ├── vite.config.ts
+  │   ├── tsconfig.json
+  │   ├── tailwind.config.ts
+  │   ├── postcss.config.js
+  │   ├── .eslintrc.cjs
+  │   └── package.json
+  │
+  ├── infra/
+  │   ├── docker/
+  │   │   ├── Dockerfile.backend
+  │   │   ├── Dockerfile.frontend
+  │   │   └── docker-compose.yml
+  │   └── github/
+  │       └── workflows/
+  │           ├── backend-ci.yml
+  │           └── frontend-ci.yml
+  │
+  ├── docs/
+  │   ├── adr/
+  │   │   └── 0001-use-pgvector-for-embeddings.md
+  │   └── api/
+  │       └── overview.md
+  │
+  ├── .gitignore
+  ├── README.md
+  └── CONTRIBUTING.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TECH STACK (LOCKED — DO NOT SUBSTITUTE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BACKEND
+  Language          : Python 3.11+
+  Framework         : FastAPI 0.110+
+  Validation        : Pydantic v2
+  ORM               : SQLAlchemy 2.0 (async)
+  Migrations        : Alembic
+  Auth              : JWT (python-jose) + OAuth2PasswordBearer
+  Task Queue        : Celery 5 + Redis broker
+  Queue Monitor     : Flower
+
+DATABASES
+  Primary DB        : PostgreSQL 15+ with pgvector extension
+  Cache + Broker    : Redis 7
+  Full-text Search  : OpenSearch 2
+  Analytics (Ph2)   : ClickHouse
+
+AI / NLP
+  Text Processing   : spaCy (en_core_web_sm)
+  Embeddings        : sentence-transformers (all-MiniLM-L6-v2)
+  Workflow Orch.    : LangGraph (state-graph model)
+  LLM Utilities     : LangChain
+  LLM APIs          : Anthropic (primary), OpenAI (fallback)
+
+FRONTEND
+  Framework         : React 18
+  Language          : TypeScript 5
+  Build Tool        : Vite 5
+  Styling           : Tailwind CSS 3
+  Data Fetching     : React Query (TanStack Query v5)
+  Global State      : Zustand
+  HTTP Client       : Axios
+  Component Base    : shadcn/ui (Radix UI primitives)
+
+DEVOPS
+  Containers        : Docker + Docker Compose
+  CI/CD             : GitHub Actions
+  Observability     : OpenTelemetry (traces + metrics + logs)
+  Error Tracking    : Sentry
+  Object Storage    : MinIO (S3-compatible, local) / AWS S3 (prod)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BACKEND CODING STANDARDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+FORMATTING & LINTING
+  - Formatter       : black (line-length = 100)
+  - Import sorting  : isort (profile = "black")
+  - Linter          : ruff (replaces flake8 + pyupgrade)
+  - Type checker    : mypy (strict mode)
+
+  pyproject.toml must include:
+
+    [tool.black]
+    line-length = 100
+    target-version = ["py311"]
+
+    [tool.isort]
+    profile = "black"
+    line_length = 100
+
+    [tool.ruff]
+    line-length = 100
+    select = ["E", "F", "I", "N", "UP", "B", "SIM", "ANN"]
+    ignore = ["ANN101", "ANN102"]
+
+    [tool.mypy]
+    python_version = "3.11"
+    strict = true
+    ignore_missing_imports = true
+
+TYPE ANNOTATIONS
+  - Every function must have full type annotations (args + return type)
+  - Use built-in generics: list[str], dict[str, Any] — not List, Dict
+  - No bare `Any` without a comment explaining why
+  - Pydantic models use model_config = {"from_attributes": True} for ORM
+
+ASYNC
+  - All database queries must be async (use AsyncSession)
+  - Use await for every I/O operation
+  - Celery tasks are sync (Celery does not natively support async workers)
+  - For async in Celery tasks, use asyncio.run() or a dedicated event loop
+
+MODELS (SQLAlchemy)
+  - Use mapped_column() and Mapped[] type syntax (SQLAlchemy 2.0 style)
+  - Every table has: id (UUID, pk), created_at (server_default=func.now())
+  - Soft deletes: add deleted_at nullable DateTime — never hard-delete rows
+  - All ForeignKeys must have explicit ondelete behavior
+
+SERVICES (Business Logic Layer)
+  - All business logic lives in services/, never in endpoint handlers
+  - Endpoint handlers only: validate input, call service, return response
+  - Services receive the db session via constructor injection
+  - Services never import from api/ — only from models/, schemas/, engines/
+
+ENGINES (AI Logic)
+  - Each engine is independently instantiable and testable
+  - Engines must not import from services/ or api/
+  - Every LLM call must: log token count, handle JSON parse failure gracefully,
+    have a fallback response when the LLM returns unexpected output
+  - LangGraph state must be a typed dataclass — no raw dicts in graph nodes
+
+TESTS
+  - Minimum 80% coverage on all services/
+  - Unit tests: pure logic, no database, mock all external calls
+  - Integration tests: use a test database spun up via Docker
+  - Use pytest-asyncio for async tests
+  - Name tests: test_<function>_<scenario> (e.g. test_evaluate_feynman_empty_input)
+
+ERROR HANDLING
+  - Raise HTTPException from endpoints with clear detail messages
+  - Services raise domain-specific exceptions (e.g. TopicNotFoundError)
+  - All exceptions must be caught at the endpoint level and converted to HTTP errors
+  - Never expose raw stack traces in API responses
+
+SECURITY
+  - All endpoints except /health and /auth/token require authentication
+  - Tenant isolation: every query must filter by tenant_id
+  - Never log PII (emails, student answers) in plaintext
+  - API keys for developers must be stored as bcrypt hashes
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FRONTEND CODING STANDARDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ESLINT CONFIGURATION (.eslintrc.cjs)
+
+  The frontend must use this exact ESLint config:
+
+    module.exports = {
+      root: true,
+      env: { browser: true, es2020: true },
+      extends: [
+        "eslint:recommended",
+        "plugin:@typescript-eslint/recommended-type-checked",
+        "plugin:react-hooks/recommended",
+        "plugin:jsx-a11y/recommended",
+        "prettier"
+      ],
+      ignorePatterns: ["dist", ".eslintrc.cjs"],
+      parser: "@typescript-eslint/parser",
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+        project: ["./tsconfig.json", "./tsconfig.node.json"],
+        tsconfigRootDir: __dirname,
+      },
+      plugins: [
+        "react-refresh",
+        "@typescript-eslint",
+        "jsx-a11y"
+      ],
+      rules: {
+        "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+        "@typescript-eslint/no-explicit-any": "error",
+        "@typescript-eslint/explicit-function-return-type": "warn",
+        "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+        "@typescript-eslint/consistent-type-imports": "error",
+        "no-console": ["warn", { allow: ["warn", "error"] }],
+        "prefer-const": "error",
+        "jsx-a11y/anchor-is-valid": "warn"
+      }
+    };
+
+  Required devDependencies for ESLint:
+    @typescript-eslint/eslint-plugin
+    @typescript-eslint/parser
+    eslint
+    eslint-config-prettier
+    eslint-plugin-jsx-a11y
+    eslint-plugin-react-hooks
+    eslint-plugin-react-refresh
+    prettier
+
+PRETTIER CONFIGURATION (.prettierrc)
+
+    {
+      "semi": true,
+      "singleQuote": true,
+      "tabWidth": 2,
+      "trailingComma": "es5",
+      "printWidth": 100,
+      "bracketSpacing": true,
+      "arrowParens": "always"
+    }
+
+TYPESCRIPT RULES
+  - No `any` types — EVER. Use unknown and narrow, or define a type.
+  - All API response types must be declared in types/index.ts
+  - Use type imports: import type { Foo } from './types'
+  - Prefer interface for object shapes, type for unions/aliases
+  - All React components must have explicit return type: React.ReactElement | null
+  - Props interfaces named: ComponentNameProps (e.g. TopicCardProps)
+
+REACT COMPONENT RULES
+  - Functional components only — no class components
+  - One component per file
+  - Co-locate component-specific styles in the same folder if needed
+  - Custom hooks in hooks/ — prefix with "use" — never call in conditionals
+  - No inline styles — use Tailwind utility classes only
+  - All forms use react-hook-form
+  - All async data fetching uses React Query (useQuery / useMutation)
+  - No direct fetch() or axios calls inside components — use api/ layer
+
+STATE MANAGEMENT
+  - Server state (API data): React Query
+  - Global client state (auth, tenant): Zustand stores in store/
+  - Local UI state (modals, toggles): useState
+  - Do NOT use Context for things Zustand handles
+
+API CLIENT (src/api/client.ts)
+  - Single axios instance with base URL from environment variable
+  - Request interceptor: attach Bearer token from Zustand auth store
+  - Response interceptor: handle 401 (clear auth, redirect to /login)
+  - All API functions are typed: async function getTopic(id: string): Promise<Topic>
+
+FOLDER RULES
+  - components/ui/       — shadcn/ui primitives only (Button, Input, Card, etc.)
+  - components/layout/   — page scaffolding (Sidebar, Header, PageShell)
+  - components/curriculum/ — domain components for the Curriculum module
+  - components/evaluation/ — domain components for the Evaluation module
+  - components/adaptation/ — domain components for the Adaptation module
+  - Each component folder may contain an index.ts barrel export
+
+ACCESSIBILITY
+  - All interactive elements must be keyboard-navigable
+  - All images have descriptive alt text
+  - Forms have associated labels
+  - jsx-a11y ESLint plugin enforces this
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CORE MODULES TO BUILD (IN ORDER)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these modules in this exact order. Do not skip ahead.
+
+─────────────────────────────────────────────────────────────────────────────
+STAGE 1 — FOUNDATION
+─────────────────────────────────────────────────────────────────────────────
+Goal: Everything needed before any engine can run.
+
+  Backend:
+    [ ] PostgreSQL database running via Docker Compose
+    [ ] Alembic migrations set up, initial schema applied
+    [ ] Tenant model + CRUD service (school, coaching, developer types)
+    [ ] User model + registration + JWT login/refresh
+    [ ] File upload endpoint → save to MinIO, queue Celery task
+    [ ] Celery worker running, can process tasks
+    [ ] /health endpoint returns service + DB + Redis status
+    [ ] OpenTelemetry traces wired to all endpoints
+
+  Frontend:
+    [ ] Vite + React + TypeScript project bootstrapped
+    [ ] ESLint + Prettier configured and passing
+    [ ] Tailwind CSS + shadcn/ui installed
+    [ ] Login page with JWT auth flow
+    [ ] Zustand auth store (persist token)
+    [ ] Axios client with auth interceptors
+    [ ] Basic dashboard shell (sidebar + header + page area)
+    [ ] File upload component with progress indicator
+
+─────────────────────────────────────────────────────────────────────────────
+STAGE 2 — CURRICULUM ENGINE
+─────────────────────────────────────────────────────────────────────────────
+Goal: Ingest content and produce a structured curriculum graph.
+
+  Backend (engines/curriculum/):
+    [ ] topic_extractor.py
+          — Accept raw text
+          — Use LLM (Claude/GPT-4o) to extract topics, subtopics, objectives
+          — Chunk large documents with RecursiveCharacterTextSplitter
+          — Return structured topic list with deduplication
+
+    [ ] prerequisite_mapper.py
+          — Take extracted topic list
+          — Use LLM to identify prerequisite relationships
+          — Validate: no circular dependencies
+
+    [ ] graph_builder.py
+          — Convert topic + prerequisite data to node/edge graph
+          — Store in PostgreSQL (Topic + TopicPrerequisite tables)
+          — Index topic embeddings in pgvector
+
+    [ ] Celery task: run full pipeline on uploaded file (parse → extract → map → store)
+
+  Frontend (components/curriculum/):
+    [ ] SyllabusUploadCard — trigger upload + show processing status
+    [ ] TopicGraph — render the prerequisite graph (use react-force-graph or similar)
+    [ ] TopicDetailPanel — show single topic, its objectives, and subtopics
+    [ ] CurriculumPage — compose the above components
+
+─────────────────────────────────────────────────────────────────────────────
+STAGE 3 — EVALUATION ENGINE
+─────────────────────────────────────────────────────────────────────────────
+Goal: Evaluate conceptual understanding beyond test scores.
+
+  Backend (engines/evaluation/):
+    [ ] feynman_evaluator.py
+          — Accept: topic_title, expected_key_points, student_explanation
+          — Use LLM to assess explanation quality
+          — Return: understands_core (bool), missing_points, friction_indicators
+          — Fallback: if LLM fails, use semantic_scorer alone
+
+    [ ] semantic_scorer.py
+          — Use sentence-transformers (all-MiniLM-L6-v2)
+          — Compute cosine similarity between reference concept and student text
+          — Return score 0.0–1.0
+
+    [ ] friction_detector.py
+          — Accept: semantic_score + interaction signals
+            (retries, pauses_ms, backspace_count, revision_count, time_on_topic_seconds)
+          — Use LLM to produce:
+            friction_score, affected_subtopics, reasoning, recommended_stage
+          — IMPORTANT: Output must include a human-readable "reasoning" field
+            Schools trust explanations, not opaque scores.
+
+    [ ] confidence_calculator.py
+          — Weighted composite:
+            semantic_score × 0.40
+            test_score × 0.30
+            consistency_score × 0.20
+            (1 - friction_score) × 0.10
+          — Returns composite_score + breakdown
+
+  Frontend (components/evaluation/):
+    [ ] FeynmanInputPanel — text area + interaction signal capture (keystrokes, timing)
+    [ ] ConfidenceGauge — visual score breakdown (not a single number; show components)
+    [ ] FrictionReport — list affected subtopics + reasoning paragraph
+    [ ] EvaluationPage — full flow per topic per student
+
+─────────────────────────────────────────────────────────────────────────────
+STAGE 4 — ADAPTATION ENGINE
+─────────────────────────────────────────────────────────────────────────────
+Goal: Simplify curriculum in 4 controlled stages. Reuse what works.
+
+  Backend (engines/adaptation/):
+    [ ] simplifier.py (LangGraph pipeline)
+          — Build a state graph with 4 nodes: stage_1, stage_2, stage_3, stage_4
+          — Stage 1: Easier language + relatable examples
+          — Stage 2: Child-friendly, analogy-driven explanation
+          — Stage 3: Decompose into subtopics; explain prerequisites first
+          — Stage 4: Rebuild original concept from the smaller parts
+          — Each stage's output is stored as a SimplificationVersion row
+          — CRITICAL: Never skip stages. Always run 1 → 2 → 3 → 4 in order.
+          — CRITICAL: Every version stores diff_from_original for audit trail
+
+    [ ] reuse_store.py
+          — Before generating a new simplification, query existing approved versions
+          — Match by: topic_id + stage + similarity threshold (cosine > 0.85)
+          — If match found, reuse it and increment reuse_count
+          — Only generate new if no reusable version exists
+
+    [ ] approval_router.py
+          — If tenant has approval_required = True, mark version as "pending"
+          — If tenant has approval_required = False, auto-approve and set is_reusable = True
+          — Notify the assigned subject expert when approval is pending
+
+  Frontend (components/adaptation/):
+    [ ] StageTimeline — visual timeline showing stages 1–4 with status badges
+    [ ] SimplificationViewer — side-by-side: original vs simplified content
+    [ ] ApprovalPanel — approve / reject with notes field for subject experts
+    [ ] AdaptationPage — compose the above; show per-topic per-student adaptation state
+
+─────────────────────────────────────────────────────────────────────────────
+STAGE 5 — DEVELOPER PLATFORM
+─────────────────────────────────────────────────────────────────────────────
+Goal: Expose the full platform as a consumable API.
+
+  [ ] API key generation per tenant (stored as bcrypt hash)
+  [ ] Rate limiting middleware per API key
+  [ ] Usage tracking (requests/day per endpoint per tenant)
+  [ ] Audit log: every AI decision logged with: input, output, model used, timestamp
+  [ ] OpenAPI docs polished with full descriptions and examples
+  [ ] Webhook support: fire events on friction detected, simplification approved
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DATABASE SCHEMA (5 DATA GROUPS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GROUP 1 — CURRICULUM DATA
+  tenants           id, name, type, api_key_hash, created_at
+  users             id, tenant_id, email, hashed_password, role, created_at
+  syllabi           id, tenant_id, title, subject, grade_level, status, created_at
+  topics            id, syllabus_id, parent_id, title, difficulty_level,
+                    learning_objectives (JSONB), embedding (vector(384)), created_at
+  topic_prerequisites  topic_id, prerequisite_id (composite PK)
+
+GROUP 2 — CONTENT DATA
+  content_files     id, syllabus_id, tenant_id, original_filename,
+                    storage_key, content_type, processing_status, created_at
+  content_chunks    id, file_id, topic_id, chunk_text, chunk_index,
+                    embedding (vector(384)), created_at
+
+GROUP 3 — STUDENT DATA
+  students          id, tenant_id, external_id, created_at
+  evaluation_sessions  id, student_id, topic_id, feynman_response,
+                    interaction_signals (JSONB), status, created_at
+    interaction_signals shape:
+      { retries: int, pauses_ms: int[], backspace_count: int,
+        revision_count: int, time_on_topic_seconds: float }
+
+GROUP 4 — EVALUATION DATA
+  confidence_scores  id, session_id, topic_id, student_id,
+                    semantic_score, test_score, consistency_score,
+                    friction_score, composite_score, reasoning, created_at
+  friction_events   id, session_id, topic_id, student_id,
+                    friction_score, affected_subtopics (JSONB),
+                    reasoning, recommended_stage, created_at
+
+GROUP 5 — ADAPTATION DATA
+  simplification_versions
+                    id, topic_id, stage (1–4), simplified_content,
+                    generated_by, approval_status, approved_by,
+                    is_reusable, reuse_count, diff_from_original (JSONB),
+                    created_at
+
+ALL TABLES:
+  - Use UUID (v4) as primary key — never integer sequences
+  - Include deleted_at (nullable DateTime) for soft deletes
+  - Every foreign key must specify ondelete behavior
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  GIT CONVENTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BRANCHES
+  main                   production-ready, protected — no direct pushes
+  develop                integration branch — all features merge here first
+  feature/<id>-<slug>    one ticket per branch (e.g. feature/EDU-12-topic-extractor)
+  fix/<id>-<slug>        bug fixes
+  chore/<slug>           non-functional (deps, config, docs)
+
+COMMITS (Conventional Commits format)
+  feat(curriculum): add topic extraction service
+  fix(evaluation): handle empty feynman response gracefully
+  chore(deps): upgrade fastapi to 0.110
+  test(adaptation): add unit tests for simplifier stage routing
+  docs(adr): add decision record for langgraph vs custom orchestrator
+
+  Types: feat | fix | chore | test | docs | refactor | perf | ci
+
+PULL REQUESTS
+  - Always target develop, never main
+  - Title must include ticket ID: [EDU-12] Add topic extraction service
+  - Must pass all CI checks before merge
+  - Description must include: What, Why, How, Test plan
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CI/CD — GITHUB ACTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+backend-ci.yml (trigger: push to develop, PR to main)
+  jobs:
+    lint:      run black --check, ruff check, isort --check
+    typecheck: run mypy --strict
+    test:      run pytest with coverage, fail if < 80%
+    build:     docker build Dockerfile.backend
+
+frontend-ci.yml (trigger: push to develop, PR to main)
+  jobs:
+    lint:      run eslint --max-warnings 0
+    format:    run prettier --check
+    typecheck: run tsc --noEmit
+    test:      run vitest --coverage, fail if < 80%
+    build:     run vite build
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DOCKER COMPOSE SERVICES (infra/docker/docker-compose.yml)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Services to define:
+
+  postgres    image: postgres:15, port: 5432
+              env: POSTGRES_DB=edumin, POSTGRES_USER=edumin, POSTGRES_PASSWORD=edumin
+              enable pgvector: use ankane/pgvector image instead
+
+  redis       image: redis:7-alpine, port: 6379
+
+  opensearch  image: opensearchproject/opensearch:2, port: 9200
+              env: discovery.type=single-node
+
+  minio       image: minio/minio, ports: 9000 (api), 9001 (console)
+              command: server /data --console-address ":9001"
+
+  flower      image: mher/flower, port: 5555
+              depends_on: redis
+
+All services must have:
+  - restart: unless-stopped
+  - Named volumes (not bind mounts) for persistent data
+  - Health checks
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DESIGN PRINCIPLES (NON-NEGOTIABLE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. CURRICULUM AUTHORITY BELONGS TO HUMANS
+   AI only adapts existing curriculum. It never invents syllabus content.
+   Subject experts can always override AI decisions.
+
+2. EXPLAIN EVERY AI DECISION
+   Every LLM output must include a human-readable reasoning field.
+   Schools trust explanations, not black-box scores.
+   Never return a score without a reasoning string.
+
+3. CONTROLLED REMEDIATION, NOT RANDOM REWRITING
+   The 4-stage model is a strict pipeline. Stages run in order.
+   Stage 4 is only reached after Stage 3 has been applied and friction persists.
+   No random rewrites. Every change is versioned and diffed.
+
+4. STORE ONLY WHAT IS NEEDED
+   Minimal data collection. No biometric signals. No facial analysis.
+   Interaction signals are aggregated (counts, durations) — never raw keystroke logs.
+   Student data is isolated per tenant. Cross-tenant queries are forbidden.
+
+5. INFRASTRUCTURE MINDSET
+   Every API response must be useful to a downstream developer building on top.
+   Use consistent field naming, ISO 8601 dates, UUID identifiers everywhere.
+   OpenAPI docs must be complete enough for a developer to integrate without asking questions.
+
+6. MODULARITY
+   Each engine (curriculum, evaluation, adaptation) must work independently.
+   No engine imports from another engine.
+   Services mediate between engines — engines never call each other.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MVP SUCCESS CRITERIA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The MVP is complete when all of the following are true:
+
+  [ ] A file (PDF, DOCX, TXT) can be uploaded and processed into a topic graph
+  [ ] Topics and prerequisites are correctly stored and retrievable via API
+  [ ] A student's Feynman explanation can be submitted and scored
+  [ ] A friction report is generated with reasoning (not just a number)
+  [ ] A simplification is generated for all 4 stages for a friction event
+  [ ] Reuse store correctly retrieves existing simplifications before generating new ones
+  [ ] Approval workflow routes to pending / auto-approved based on tenant config
+  [ ] Dashboard shows curriculum graph, evaluation results, and adaptation history
+  [ ] Full API is documented in OpenAPI and usable by a developer with no extra help
+  [ ] All CI checks pass on develop branch
+
+================================================================================
+  END OF AGENT PROMPT
+================================================================================
